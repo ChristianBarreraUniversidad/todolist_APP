@@ -8,35 +8,26 @@ import Col from 'react-bootstrap/Col';
 import Container from 'react-bootstrap/Container';
 import AddingMobileButton from './components/AddingMobileButton/AddingMobileButton';
 import Modal from 'react-bootstrap/Modal';
-import { useTaskStore } from './Store/taskStore';
-import { useGoalStore } from './Store/goalStore';
+import { initializeTasks, useTaskStore } from './Store/taskStore';
+import { initializeGoals, useGoalStore } from './Store/goalStore';
 import { useMenuStore } from './Store/menuStore';
 
 
 function App() {
 
-  const [showModal, setShowModal] = useState(false);
-  const handleOpenModal = () => setShowModal(true);
-  const handleCloseModal = () => setShowModal(false);
 
 const tasks = useTaskStore((state) => state.tasks);
 const goals = useGoalStore((state) => state.goals);
 const isActiveInMenu = useMenuStore((state) => state.menu.active); 
 
 useEffect(() => {
-  useTaskStore.getState().setTasks([
-    { id: 1, name: 'Tarea 1', description: 'Descripción de la tarea 1', dueDate: '2024-06-30' },
-    { id: 2, name: 'Tarea 2', description: 'Descripción de la tarea 2', dueDate: '2024-07-15' },
-  ]);
-  
-  useGoalStore.getState().setGoals( [
-    { id: 1, name: 'Meta 1', description: 'Descripción de la meta 1', dueDate: '2024-12-31' },
-    { id: 2, name: 'Meta 2', description: 'Descripción de la meta 2', dueDate: '2025-01-31' },
-  ]);   
-
-  useMenuStore.getState().setActive('tasks');
+  initializeGoals();
+  initializeTasks();
 }, []);
 
+  const [showModal, setShowModal] = useState(false);
+  const handleOpenModal = () => setShowModal(true);
+  const handleCloseModal = () => setShowModal(false);
 
   return (
     <div className="App">
@@ -54,9 +45,9 @@ useEffect(() => {
             <div className='scrolling'>
               {isActiveInMenu === 'tasks' ?
               tasks.map ((task) => (
-              <Item key={task.id} {...task} />)) :
+              <Item key={task._id} {...task} />)) :
                 goals.map ((goal) => (
-              <Item key={goal.id} {...goal} />))}
+              <Item key={goal._id} {...goal} />))}
             </div>
           </Row>
         </Col>
